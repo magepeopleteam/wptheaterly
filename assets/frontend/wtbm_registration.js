@@ -91,15 +91,15 @@
         let movie_name = $(this).attr('data-movie-name').trim();
         let movie_duration = $(this).attr('data-movie-duration').trim();
         let movie_poster = movi_poster_url;
-        let selectedMovie = `
-                    <div class="selected-movie">
-                        <img src="${movi_poster_url}" alt="${movie_name}" />
-                        <div class="selected-movie-info">
-                            <div id="wtbm_movieName">${movie_name}</div>
-                            <div id="wtbm_movieDuration">${movie_duration}</div>
-                        </div>
-                    </div>
-                `;
+        // The card's data-* values can also come from post content: build the summary with
+        // .text()/.attr() so a movie name or duration is never parsed as markup.
+        let selectedMovie = $('<div class="selected-movie"></div>')
+            .append($('<img />').attr({ src: movi_poster_url || '', alt: movie_name }))
+            .append(
+                $('<div class="selected-movie-info"></div>')
+                    .append($('<div id="wtbm_movieName"></div>').text(movie_name))
+                    .append($('<div id="wtbm_movieDuration"></div>').text(movie_duration))
+            );
 
         $('.wtbm_booking_movie_card').removeClass('wtbm_movieActive');
         $(this).addClass('wtbm_movieActive');
@@ -126,7 +126,7 @@
             success: function(response) {
                 if( response.data  ) {
                     wtbm_displayHallsList.html(response.data);
-                    $("#wtbm_selectedMovieDisplay").html( selectedMovie );
+                    $("#wtbm_selectedMovieDisplay").empty().append( selectedMovie );
                 }else{
                     wtbm_displayHallsList.html( '<h6>No Movies Found</h6>');
                 }
@@ -393,7 +393,7 @@
             opacity: 0.2
         }, 800, function () {
             $(this).remove();
-            target.html(`<span>${seatSummary}</span>`);
+            target.empty().append($('<span></span>').text(seatSummary));
         });
     }
     function wtbm_time_slot_click_make_empty( click_btn ){
